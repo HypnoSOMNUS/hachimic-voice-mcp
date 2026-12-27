@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.11", "3.12"]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Validate manifests and Python compilation
+        shell: python
+        run: |
+          import json, pathlib, py_compile
+          for name in ("plugin.json", "mcp_config.json.example", "clients/generic-mcp.json.example"):
+              json.loads(pathlib.Path(name).read_text(encoding="utf-8"))
+          for py in sorted(pathlib.Path("scripts").glob("*.py")) + sorted(pathlib.Path("tests").glob("*.py")):
+              py_compile.compile(str(py), doraise=True)
+          assert pathlib.Path("assets/logo.svg").is_file()
+          print("Manifest and syntax checks passed.")
+
+      - name: Run unit tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+
+      - name: Validate PowerShell installers (Windows, all targets)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          foreach ($f in @("scripts/install.ps1", "scripts/uninstall.ps1")) {
+            $tokens = $null; $errs = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($f, [ref]$tokens, [ref]$errs)
+            if ($errs.Count -gt 0) { throw "Syntax error in $f`: $($errs | Out-String)" }
+          }
+          $tmp = Join-Path $env:RUNNER_TEMP "hachimic-plugin-test"
+          $tmpCodex = Join-Path $env:RUNNER_TEMP "hachimic-codex-test"
+          $tmpDsh = Join-Path $env:RUNNER_TEMP "hachimic-dsh-test"
+          & ./scripts/install.ps1 -Targets all -PluginDir $tmp -CodexHome $tmpCodex -DshHome $tmpDsh
+          foreach ($expected in @(
+            (Join-Path $tmp "mcp_config.json"),
+            (Join-Path $tmp "dsh-bundle\cordis.patch.yml"),
+            (Join-Path $tmp "dsh-bundle\package.json"),
+            (Join-Path $tmpCodex "config.toml"),
+            (Join-Path $tmpCodex "AGENTS.md"),
+            (Join-Path $tmpDsh "AGENTS.md"),
+            (Join-Path $tmpDsh "skills\hachimic-voice\SKILL.md")
+          )) {
+            if (-not (Test-Path $expected)) { throw "Missing expected file: $expected" }
+          }
+          & ./scripts/uninstall.ps1 -Targets all -PluginDir $tmp -CodexHome $tmpCodex -DshHome $tmpDsh
+          if (Test-Path $tmp) { throw "Plugin dir still exists after uninstall" }
+          if (Test-Path (Join-Path $tmpDsh "skills\hachimic-voice")) { throw "DSH skill still exists after uninstall" }
+
+      - name: Validate Bash installers (macOS / Linux, all targets)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          bash -n scripts/install.sh
+          bash -n scripts/uninstall.sh
+          TMP_DIR="${RUNNER_TEMP}/hachimic-plugin-test"
+          TMP_CODEX="${RUNNER_TEMP}/hachimic-codex-test"
+          TMP_DSH="${RUNNER_TEMP}/hachimic-dsh-test"
+          bash scripts/install.sh --targets all --plugin-dir "${TMP_DIR}" --codex-home "${TMP_CODEX}" --dsh-home "${TMP_DSH}"
+          test -f "${TMP_DIR}/mcp_config.json"
+          test -f "${TMP_DIR}/dsh-bundle/cordis.patch.yml"
+          test -f "${TMP_DIR}/dsh-bundle/package.json"
+          test -f "${TMP_CODEX}/config.toml"
+          test -f "${TMP_CODEX}/AGENTS.md"
+          test -f "${TMP_DSH}/AGENTS.md"
+          test -f "${TMP_DSH}/skills/hachimic-voice/SKILL.md"
+          bash scripts/uninstall.sh --targets all --plugin-dir "${TMP_DIR}" --codex-home "${TMP_CODEX}" --dsh-home "${TMP_DSH}"
+          test ! -d "${TMP_DIR}"
+          test ! -d "${TMP_DSH}/skills/hachimic-voice"

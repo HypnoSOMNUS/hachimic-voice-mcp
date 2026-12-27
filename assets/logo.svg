@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="badgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF7A59"/>
+      <stop offset="100%" stop-color="#6C5CE7"/>
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFE08A"/>
+      <stop offset="100%" stop-color="#FF9F68"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded squircle container with ~10% transparent outer margin -->
+  <rect x="26" y="26" width="204" height="204" rx="48" fill="url(#badgeGrad)"/>
+  <!-- Cat ears silhouette above microphone capsule -->
+  <path d="M90 84 L82 54 L109 70 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M166 84 L174 54 L147 70 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Inner ear accents -->
+  <path d="M91 77 L88 63 L102 72 Z" fill="#FF7A59"/>
+  <path d="M165 77 L168 63 L154 72 Z" fill="#FF7A59"/>
+  <!-- Microphone capsule -->
+  <rect x="94" y="68" width="68" height="84" rx="34" fill="#FFFFFF"/>
+  <!-- Capsule grille lines -->
+  <line x1="112" y1="96" x2="144" y2="96" stroke="#6C5CE7" stroke-width="6" stroke-linecap="round"/>
+  <line x1="108" y1="112" x2="148" y2="112" stroke="#6C5CE7" stroke-width="6" stroke-linecap="round"/>
+  <line x1="114" y1="128" x2="142" y2="128" stroke="#6C5CE7" stroke-width="6" stroke-linecap="round"/>
+  <!-- Mic cradle & stand -->
+  <path d="M78 122 C78 154 100 172 128 172 C156 172 178 154 178 122" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+  <line x1="128" y1="172" x2="128" y2="196" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+  <line x1="102" y1="196" x2="154" y2="196" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+  <!-- Streaming audio waves left & right -->
+  <path d="M58 102 C50 112 50 132 58 142" fill="none" stroke="url(#waveGrad)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M198 102 C206 112 206 132 198 142" fill="none" stroke="url(#waveGrad)" stroke-width="8" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,27 @@
+# DeepSeek DSH Cordis patch example (use with `dsh <profile> --patch cordis.patch.yml`
+# or install the generated `dsh-bundle/` via DSH Plugins UI / `dsh plugin --profile <name> add <dir>`).
+- insert:
+    - id: mcp-hachimic-voice
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: hachimic_voice
+        transport: stdio
+        command: '/ABSOLUTE/PATH/TO/python3'
+        args:
+          - '-u'
+          - '-X'
+          - 'utf8'
+          - '/ABSOLUTE/PATH/TO/hachimic-voice-mcp/scripts/hachimic_mcp.py'
+        env:
+          TTS_BACKEND: 'auto'
+          TTS_SYSTEM_FALLBACK: '1'
+          VOICE_PORT: '8794'
+          HACHIMIC_DEFAULT_STYLE: 'explain'
+          HACHIMIC_DEFAULT_VOICE: 'kimi'
+          NO_PROXY: '127.0.0.1,localhost'
+          # Note: DSH scrubs *KEY/*TOKEN/*SECRET from parent env for stdio MCP servers.
+          # If using TTS_BACKEND: openai with a cloud API key, either use DSH credentials:
+          #   TTS_OPENAI_API_KEY: '${credential:TTS_OPENAI_API_KEY}'   # (with expandTemplates: true)
+          # or pass through the host env var explicitly via Loader !!js:
+          #   TTS_OPENAI_API_KEY: !!js process.env.TTS_OPENAI_API_KEY || process.env.OPENAI_API_KEY || ''
+        failOnStartupError: false

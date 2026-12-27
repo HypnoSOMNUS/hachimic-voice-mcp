@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "hachimic-voice": {
+      "command": "/ABSOLUTE/PATH/TO/python3",
+      "args": [
+        "-u",
+        "-X",
+        "utf8",
+        "/ABSOLUTE/PATH/TO/hachimic-voice/scripts/hachimic_mcp.py"
+      ],
+      "env": {
+        "TTS_BACKEND": "auto",
+        "TTS_SYSTEM_FALLBACK": "1",
+        "VOICE_PORT": "8794",
+        "HACHIMIC_DEFAULT_STYLE": "explain",
+        "HACHIMIC_DEFAULT_VOICE": "kimi",
+        "NO_PROXY": "127.0.0.1,localhost"
+      }
+    }
+  }
+}
